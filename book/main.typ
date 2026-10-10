@@ -10,13 +10,20 @@
 // separate step. Nothing here may be mistaken for the book's words.
 
 // ---------------------------------------------------------------------------
-// Geometry. Fixed by the resolved broché-requirements ticket: A5 portrait,
-// perfect-bound, 15 mm mirrored gutter, 3 mm bleed with none at the spine.
+// Geometry. Trim, bleed and binding are fixed by the resolved
+// broché-requirements ticket: A5 portrait, perfect-bound, 3 mm bleed with none
+// at the spine. The inside margin is the author's decision — see the type-scale
+// ticket, and the comparison sheet it was chosen from.
+//
+// The wider inside margin is a deliberate departure from the 15 mm the research
+// ticket recommended. Perfect binding needs no gutter, so this space is not
+// spent on the binding; it is given to the thumb and to the eye at the gutter.
+// It costs 20 mm of measure, and the measure was judged worth it.
 // ---------------------------------------------------------------------------
 #set page(
     "a5",
     binding: left,
-    margin: (inside: 15mm, outside: 13mm, top: 15mm, bottom: 17mm),
+    margin: (inside: 35mm, outside: 13mm, top: 15mm, bottom: 17mm),
     bleed: (top: 3mm, bottom: 3mm, inside: 0pt, outside: 3mm),
 )
 
@@ -30,11 +37,13 @@
 // toolchain ticket; asserted by the test suite.
 // ---------------------------------------------------------------------------
 #set text(
-    font: "EB Garamond",
-    // PROVISIONAL. Both of these are type-scale decisions that belong to the
-    // type-scale ticket, and are out of scope for the build foundation. 10.5 pt
-    // is chosen only because it lands near 70 characters on a 120 mm measure,
-    // which is the range the type-scale ticket says to aim for.
+    // CHOSEN by the author from the rendered comparison, not from a specimen.
+    // TeX Gyre Pagella: a Palatino-class old-style serif, warmer and more open
+    // than EB Garamond, which read better against these photographs and these
+    // memories. See the type-scale ticket.
+    font: "TeX Gyre Pagella",
+    // Also chosen: 10.5 pt on a 13 pt leading, judged at reading size in the
+    // comparison sheets rather than taken from a scale.
     size: 10.5pt,
     lang: "fr",
     hyphenate: true,
