@@ -6,3 +6,15 @@
 
 /text/*.odt
 /pictures/
+
+# The fetched toolchain — the Typst engine and the OFL fonts. Both are pinned by
+# version and SHA-256 in toolchain/, so committing them would add ~18 MB of
+# binaries that are reproducible from the pins.
+/.toolchain/
+
+# Build output.
+/build/
+
+# Python bytecode from the test suite.
+/__pycache__/
+*.pyc

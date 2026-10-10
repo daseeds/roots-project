@@ -60,6 +60,12 @@ committed.
   spine; spine = pages × 0.0572 mm with no spine type under 7 mm; cover is
   `(302 + spine) × 216 mm` built last. Findings in
   [`docs/research/broche-layout-requirements.md`](../../docs/research/broche-layout-requirements.md).
+- [Fetch the build toolchain and prove French renders](issues/02-fetch-build-toolchain.md):
+  Typst 0.15.1 and three candidate faces pinned by version and SHA-256, fetched rather than
+  committed. **Hyphenation only follows the document-level language** — a per-element `lang`
+  looks right and silently sets English rules. Colour management belongs to the print shop:
+  Typst emits no PDF/X or CMYK and no conversion tool is obtainable here. Photographs pass
+  through byte-for-byte at 436 dpi at text-block width.
 
 ## Not yet specified
 

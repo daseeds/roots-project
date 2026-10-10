@@ -1,0 +1,37 @@
+# Fonts, pinned.
+#
+# Decision: fetch, do not commit. The repository holds a commit-pinned URL and a
+# SHA-256 for each face; the font files themselves land in .toolchain/fonts/ and
+# are never committed. Committing 1.6 MB of variable-font binaries would grow the
+# repo for no gain, since the pins below reproduce the exact bytes.
+#
+# Why a commit SHA and not a branch: a URL pinned to `main` can serve different
+# bytes tomorrow. A commit SHA is immutable, so this URL resolves to the same
+# file forever. That, plus the checksum, is what makes a ten-year rebuild
+# identical rather than merely similar.
+#
+# EB Garamond is licensed under the SIL Open Font License 1.1, which permits
+# redistribution. Its licence text is fetched alongside it.
+#
+# Format — one font per line, pipe-separated. This file is PARSED, never
+# sourced as shell: a lock file is data, and a lock file that has to be valid
+# shell is a lock file that can be half-edited into nonsense.
+#
+#   font|<local filename>|<url>|<sha256>
+#
+#   systemfont|<local filename>|<path on this machine>|<sha256>
+
+font|EBGaramond-Roman.ttf|https://raw.githubusercontent.com/google/fonts/f8c1d3d6cc75e30d77130bdcbfbff27e3b6233fe/ofl/ebgaramond/EBGaramond%5Bwght%5D.ttf|ef9512f92f6d579e5dc75af59a5a4b1b8b47d2eda89e00b954d44520e5369027
+font|EBGaramond-Italic.ttf|https://raw.githubusercontent.com/google/fonts/f8c1d3d6cc75e30d77130bdcbfbff27e3b6233fe/ofl/ebgaramond/EBGaramond-Italic%5Bwght%5D.ttf|bba2c4499c93c9612b90b9825d32b07da52fce2fe57562a1eb6b833553f93c4e
+
+# TeX Gyre Pagella and Schola are already installed here, and unlike EB Garamond
+# there is no commit-pinned source to fetch them from: CTAN serves an unversioned
+# path and the GitHub mirrors 404. So they are pinned the other way — by the
+# checksum of the exact file on this machine — and copied into .toolchain/fonts/
+# so the build uses these bytes rather than whatever fontconfig happens to
+# resolve. If one of these is ever CHOSEN as the book's face, it needs a real
+# fetchable pin first; a system font is not a reproducible dependency.
+systemfont|TeXGyrePagella-Regular.otf|/usr/share/fonts/tex-gyre/texgyrepagella-regular.otf|44e64260716d8f2bbe412baa1ee99b7c995190ac4573177c24def0b9200438c7
+systemfont|TeXGyrePagella-Italic.otf|/usr/share/fonts/tex-gyre/texgyrepagella-italic.otf|069bb27f48eb98a741715227fc6e4b7baf3639c29fc13925f70d1ed8884ac29a
+systemfont|TeXGyreSchola-Regular.otf|/usr/share/fonts/tex-gyre/texgyreschola-regular.otf|935b82e25f56b1d1276ca82793205e8ce254fbb37ebd38bedf7388cef21fbf44
+systemfont|TeXGyreSchola-Italic.otf|/usr/share/fonts/tex-gyre/texgyreschola-italic.otf|2f45b8c394037951aaec73d947f0b0c3af715950f8f207c9f4290ba37a53a4d2

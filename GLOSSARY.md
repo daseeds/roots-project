@@ -42,6 +42,14 @@ To be in the book at all, a photograph must carry a date and the names of the pe
 An undated photograph is not yet a candidate — see the photographs in `pictures/_from-odt/`,
 which are extracted from the ODT and are candidates only.
 
+## Proof text
+
+Prose written only to exercise the type system — the French character repertoire, the
+hyphenation rules, the measure. Never source text, never a caption, never page furniture.
+
+It exists so that a defect in typesetting is caught by the build rather than by the day
+the real text arrives wearing it. It has no place in the finished book.
+
 ## The rule that governs all three
 
 **Source text is reproduced character-for-character; captions and page furniture are new.**
