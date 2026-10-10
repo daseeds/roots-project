@@ -13,6 +13,7 @@ implemented.
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import subprocess
@@ -284,6 +285,164 @@ class TestPhotographs(BuildTestCase):
                 f"at {drawn_pt * MM_PER_PT:.1f} mm wide = {dpi:.0f} dpi\n"
             )
             self.assertGreater(dpi, 0)
+
+
+class TestSourceText(BuildTestCase):
+    """The source text extracted from the ODT, as the build produced it.
+
+    The build's own verifier already fails the build when the extraction drifts
+    from the document, and that was confirmed by injecting an extractor bug.
+    These tests cover the *judgements* the extraction makes, which the verifier
+    cannot: a wrong-but-consistent rule passes verification and is still wrong.
+    """
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        cls.source_dir = os.path.join(ROOT, "build", "source")
+        with open(os.path.join(cls.source_dir, "manifest.json"), encoding="utf-8") as fh:
+            cls.manifest = json.load(fh)
+        with open(os.path.join(cls.source_dir, "document.jsonl"), encoding="utf-8") as fh:
+            cls.records = [json.loads(line) for line in fh if line.strip()]
+        # Pinned, not computed from the records under test: a test that derives
+        # its expectation from its own input can never fail.
+        cls.expected_nbsp = 146
+
+    def source_text(self) -> str:
+        return "\n".join(r["text"] for r in self.records if r["kind"] != "image")
+
+    def test_all_fifty_six_headings_are_recovered(self) -> None:
+        headings = [r for r in self.records if r["kind"] == "heading"]
+        self.assertEqual(
+            len(headings),
+            56,
+            "the document's outline survives only in its table of contents; "
+            "every entry must resolve to a body paragraph",
+        )
+        self.assertEqual(
+            self.manifest["unmatched_toc_entries"],
+            [],
+            "some table-of-contents entries found no body paragraph",
+        )
+
+    def test_heading_hierarchy_is_recovered_from_four_levels(self) -> None:
+        levels = {r["level"] for r in self.records if r["kind"] == "heading"}
+        self.assertEqual(
+            levels,
+            {1, 2, 3, 4},
+            "heading levels come from the table of contents styles (T1..T4)",
+        )
+
+    def test_body_spelling_beats_the_tables_of_contents_spelling(self) -> None:
+        # The TOC writes "Preface" where one body heading writes "Préface".
+        # Source text is never altered, so that accent has to survive. Folding
+        # accents is a way to FIND a heading, never a licence to rewrite one.
+        #
+        # The negative assertion cannot be global: elsewhere in the document the
+        # author's own unaccented "Preface" is genuine source text.
+        folded = [r for r in self.records
+              if r["kind"] == "heading" and r.get("method") == "accent-folded"]
+        self.assertEqual(
+            len(folded),
+            1,
+            "exactly one heading is matched only after folding accents",
+        )
+        self.assertEqual(
+            folded[0]["text"],
+            "Préface",
+            "an accent-folded match must keep the BODY's spelling, not the "
+            "table of contents' — the TOC drops the accent and the body is "
+            "authoritative",
+        )
+
+    def test_fused_caption_is_discarded_and_the_heading_kept(self) -> None:
+        # One paragraph in the source document reads
+        # "Famille LETESSIER / GUIMONNEAULe numéro 6": a caption fused to the
+        # front of a heading. The glossary settles which half is which — the
+        # caption is not source text and is discarded; the heading is, and
+        # survives.
+        #
+        # (Bounded assertions, not assertIn: a failure here would otherwise
+        # print the entire book into the test output.)
+        text = self.source_text()
+        self.assertTrue("Le numéro 6" in text, "the heading was lost")
+        self.assertFalse(
+            "GUIMONNEAULe numéro 6" in text,
+            "the fused run should have been split into caption and heading",
+        )
+        self.assertFalse(
+            "Famille LETESSIER / GUIMONNEAU" in text,
+            "a caption describes an image and is not source text",
+        )
+
+    def test_no_break_spaces_survive(self) -> None:
+        # French espace insécable. The document contains 147 of them, and an
+        # earlier version of the extractor folded them into ordinary spaces —
+        # because Python's \s matches U+00A0. That is a silent alteration of the
+        # source text, and it was invisible until review pointed at it.
+        text = self.source_text()
+        self.assertEqual(
+            text.count(" "),
+            self.expected_nbsp,
+            "no-break spaces were folded into ordinary spaces",
+        )
+
+    def test_damage_inside_source_text_is_never_repaired(self) -> None:
+        # "Never altered" protects source text even where the source is damaged.
+        # The passage below contains the original's own error — "de age de de
+        # raison" — and it must survive exactly, because correcting it would be
+        # editing.
+        text = self.source_text()
+        self.assertTrue(
+            "âge de de raison" in text,
+            "a duplicated word in the source text must not be silently repaired",
+        )
+
+    def test_footnote_survives(self) -> None:
+        self.assertTrue(
+            "https://fr.wikipedia.org/wiki/Stalag_VIII_C" in self.source_text(),
+            "the document's one footnote must not be lost",
+        )
+
+    def test_every_discard_is_recorded_for_audit(self) -> None:
+        # A caption wrongly discarded is unrecoverable, so nothing may be
+        # dropped silently.
+        self.assertTrue(self.manifest["discarded"])
+        for entry in self.manifest["discarded"]:
+            self.assertTrue(entry.get("reason"), f"discard without a reason: {entry}")
+            self.assertIn("index", entry)
+
+    def test_source_word_count_is_pinned(self) -> None:
+        # The figure quoted in the ticket — 17,354 — is the whole document
+        # INCLUDING the table of contents, which is not source text. The body
+        # alone is 17,139 words, and after removing captions 17,092 survive.
+        # Pinned exactly: the source document is fixed, so any change to this
+        # number means the extraction changed and needs looking at.
+        words = sum(len(r["text"].split()) for r in self.records if r["kind"] != "image")
+        self.assertEqual(words, 17092, "the extracted source text changed size")
+
+    def test_empty_paragraphs_are_preserved_as_structure(self) -> None:
+        empty = sum(1 for r in self.records if r["kind"] == "empty")
+        self.assertGreater(empty, 600, "blank paragraphs were dropped as noise")
+
+    def test_embedded_images_are_extracted_as_candidates(self) -> None:
+        folder = os.path.join(ROOT, "pictures", "_from-odt")
+        self.assertTrue(os.path.isdir(folder), "embedded images were not extracted")
+        images = [f for f in os.listdir(folder) if f.lower().endswith((".jpg", ".png"))]
+        self.assertEqual(len(images), 20)
+
+    def test_extracted_images_are_flagged_as_documents_or_photographs(self) -> None:
+        # The ticket asks which of these are documents rather than photographs.
+        # That is a judgement about content, so it is recorded as a claim to be
+        # checked rather than a silent fact — but it must be written down.
+        index = os.path.join(ROOT, "pictures", "_from-odt", "INDEX.md")
+        self.assertTrue(os.path.isfile(index), "no index of the extracted images")
+        text = open(index, encoding="utf-8").read()
+        self.assertTrue(
+            "prisoner-of-war letter" in text.lower()
+            or "Kriegsgefangenenlager" in text,
+            "the index does not identify the documents among the photographs",
+        )
 
 
 class TestPagePurity(BuildTestCase):

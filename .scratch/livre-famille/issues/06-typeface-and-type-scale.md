@@ -42,6 +42,29 @@ this ticket turns that evidence into a decision, and sets the scale around the w
   book actually needs. This is the same decision as the typographic scale; make them
   together.
 
+## Known defects in the current proof
+
+Observed by the author in the PDF produced by the build foundation, and deliberately
+**held** for this ticket rather than patched early. The proof's type scale is marked
+provisional in the book source, so these are consequences of a placeholder, not of a
+decision — except the first.
+
+1. **Proper nouns are being hyphenated.** The proof breaks `GUIMON-` / `NEAU` across a line.
+   A family-history book must not do this to its own family's names. This is a real defect
+   rather than a provisional choice, and it constrains the scale: whatever measure and size
+   are chosen, `GUIMONNEAU`, `LETTESSIER` and `BINQUENAIS` have to survive intact on a line.
+2. **Justification is loose**, with visible rivers of white, because too little hyphenation
+   is happening to absorb the slack. Follows from the size and measure, and interacts with
+   how much hyphenation the book tolerates.
+3. **The title is oversized** at 22 pt on a 120 mm measure, and there are no first-line
+   indents, so consecutive paragraphs read as one grey block. Indentation or inter-paragraph
+   spacing is a style-sheet decision, below.
+4. **The page is roughly 70% empty** and carries test strings — the character-repertoire
+   line exists only to prove the font, and should never appear in the finished book.
+
+None of these should be fixed by nudging the provisional numbers. They are the visible
+consequence of a type scale that has not been chosen, which is this ticket's whole subject.
+
 ## Constraints
 
 Read `GLOSSARY.md` first. Source text is never altered, so every typographic choice has to

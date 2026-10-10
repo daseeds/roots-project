@@ -21,7 +21,39 @@ if [ ! -x "$TYPST" ]; then
     "$ROOT/toolchain/install.sh"
 fi
 
+# Pinned build timestamp, so two builds of the same source are byte-identical.
+# Typst otherwise stamps the wall clock into /CreationDate and /ModDate, which
+# makes every build unique and turns "does this rebuild the same book?" into a
+# question that can only ever answer no.
+set -a
+# shellcheck source=toolchain/versions.env
+. "$ROOT/toolchain/versions.env"
+set +a
+export SOURCE_DATE_EPOCH
+
 mkdir -p "$OUT_DIR"
+
+# --- source text ----------------------------------------------------------
+# Extracted from the ODT, then verified by a second, independent implementation.
+# The verifier failing fails the build: source text is reproduced
+# character-for-character or the book is not built at all.
+ODT="$ROOT/text/Assemblage.odt"
+if [ -f "$ODT" ]; then
+    # One extraction, which writes both the source text and the candidate
+    # images. Running it a second time "for the images" would rewrite the
+    # source text *after* it was verified, which is a confusing way to say
+    # something.
+    "$ROOT/tools/extract_source.py" || exit 1
+    if ! "$ROOT/tools/verify_source.py"; then
+        printf '\nBUILD FAILED: the extracted source text does not match %s\n' \
+            "$ODT" >&2
+        printf 'Source text is reproduced character-for-character or not at all.\n' >&2
+        exit 1
+    fi
+else
+    printf 'warning: %s not found; building without source text\n' "$ODT" >&2
+    printf '         the source material is local and uncommitted by design\n' >&2
+fi
 
 output="$OUT_DIR/book.pdf"
 if [ "${1:-}" = "--format" ] && [ "${2:-}" = "png" ]; then

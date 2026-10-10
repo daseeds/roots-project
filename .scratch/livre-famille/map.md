@@ -65,7 +65,14 @@ committed.
   committed. **Hyphenation only follows the document-level language** — a per-element `lang`
   looks right and silently sets English rules. Colour management belongs to the print shop:
   Typst emits no PDF/X or CMYK and no conversion tool is obtainable here. Photographs pass
-  through byte-for-byte at 436 dpi at text-block width.
+  through byte-for-byte at 436 dpi at text-block width. *(Corrected: reproducibility was not real until
+  `SOURCE_DATE_EPOCH` was pinned — Typst stamps the wall clock into the PDF.)*
+- [Extract the source text from the ODT into a clean intermediate](issues/03-extract-source-text-from-odt.md):
+  17,092 words of source text across 10 sections, 56 headings recovered from the
+  document's table of contents across four levels, 26 captions discarded and each one
+  individually recorded. Alt-text is metadata rather than prose, which is what makes
+  three headings fused to Google Lens output readable at all. Checked by a second
+  implementation that shares no code; the build fails if the two disagree.
 
 ## Not yet specified
 

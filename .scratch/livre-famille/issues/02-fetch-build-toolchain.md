@@ -104,12 +104,20 @@ language tag is missing.
 
 ### Measured, not assumed
 
-| Fact | Value |
+| Facts | Value |
 |---|---|
 | Best photograph at full text-block width | `bateau filleuls` at 2060 × 1526 px, placed 120.0 mm wide = **436 dpi** |
 | Photograph embedding | JPEG passes through **byte-for-byte** (388,513 bytes verbatim, `DCTDecode`), no re-encoding |
 | French characters in the PDF text layer | all 28 in the required repertoire present |
 | Fonts embedded | 3 of 3 descriptors carry a font program |
+
+**CORRECTION — reproducibility was not real when this ticket was first resolved.** The
+claim of a byte-for-byte reproducible build was checked twice inside the same second and
+passed. Typst stamps `/CreationDate` and `/ModDate` into the PDF, so every build was in
+fact unique; the check simply could not see it. The extraction ticket caught it when the
+two builds happened to straddle a second boundary. The build now pins
+`SOURCE_DATE_EPOCH`, and reproducibility is verified across a second boundary rather than
+within one.
 
 The 436 dpi is the upside of the resolution ceiling the map records. A 2060 px photograph
 placed across the text block is comfortably printable; the constraint bites at full-bleed

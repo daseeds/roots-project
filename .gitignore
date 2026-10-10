@@ -12,8 +12,13 @@
 # binaries that are reproducible from the pins.
 /.toolchain/
 
-# Build output.
+# Build output, and the source text extracted from the ODT. Both are derived
+# from text/Assemblage.odt, which is itself local; regenerating is one command.
 /build/
+
+# Images extracted from the ODT as candidates. Staging only — the consolidation
+# ticket curates the real set into pictures/ with dates and names.
+/pictures/_from-odt/
 
 # Python bytecode from the test suite.
 /__pycache__/
