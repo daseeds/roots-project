@@ -1,0 +1,8 @@
+# Source material stays local. These are large binaries and private family
+# history; they are not pushed.
+#
+# NOTE: ignoring a path only stops it being tracked from now on. Files that are
+# already in a commit stay in that commit's history, and a push sends them.
+
+/text/*.odt
+/pictures/
