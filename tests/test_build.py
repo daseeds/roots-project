@@ -288,6 +288,104 @@ class TestPhotographs(BuildTestCase):
             self.assertGreater(dpi, 0)
 
 
+class TestFontComparison(BuildTestCase):
+    """The font-candidate evidence, as the prototype produced it.
+
+    Guards the two findings the prototype established, because both are easy to
+    rediscover wrongly: that the typeface does NOT decide which names break, and
+    that the three faces are not equally narrow.
+    """
+
+    def test_the_candidates_are_rendered_on_real_source_text(self) -> None:
+        folder = os.path.join(ROOT, "build", "font-comparison")
+        if not os.path.isdir(folder):
+            self.skipTest("font comparison not built; run tools/font_comparison.py")
+        sheets = [f for f in os.listdir(folder) if f.endswith(".typ")]
+        self.assertGreaterEqual(len(sheets), 9, "comparison sheets are missing")
+
+        # The passages in the sheets must be source text, not filler. If they
+        # were lorem ipsum the whole comparison would be about the wrong words.
+        body = "".join(
+            open(os.path.join(folder, sheet), encoding="utf-8").read()
+            for sheet in sheets
+        )
+        self.assertTrue(
+            "GUIMONNEAU" in body and "LETTESSIER" in body,
+            "the comparison does not use the book's own words",
+        )
+
+    def test_the_typeface_does_not_decide_which_names_break(self) -> None:
+        # French hyphenation patterns, not the typeface, decide this. All three
+        # candidates break the same four words. It is tempting to read "the
+        # typeface cannot break GUIMONNEAU" as reassurance; it is not — it means
+        # no typeface choice protects the name, and the defence has to be the
+        # measure, the size, or an explicit hyphenation exception.
+        broken_by_face = {}
+        for face, found in self.breaks_by_face().items():
+            broken_by_face[face] = found
+
+        self.assertEqual(
+            broken_by_face["EB Garamond"],
+            broken_by_face["TeX Gyre Pagella"],
+            "the candidates disagree about which names break; the finding that "
+            "the typeface does not decide this no longer holds",
+        )
+        self.assertIn(
+            "GUIMONNEAU",
+            broken_by_face["EB Garamond"],
+            "GUIMONNEAU is expected to be breakable — if it no longer is, the "
+            "hyphenation rules have changed and the type scale should be revisited",
+        )
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        result = subprocess.run(
+            [sys.executable, os.path.join(ROOT, "tools", "hyphen_probe.py")],
+            cwd=ROOT, capture_output=True, text=True,
+        )
+        cls.probe_ok = result.returncode == 0
+        cls.probe_output = result.stdout
+        breaks: dict[str, set[str]] = {}
+        current = None
+        for line in result.stdout.splitlines():
+            face = line.rstrip()
+            if face.startswith("Verdict"):
+                current = None
+            elif face.strip() and not face.startswith(" ") and face.endswith(":"):
+                current = face.rstrip(":").strip()
+                breaks[current] = set()
+            elif face.strip().startswith("breaks:") and current:
+                breaks[current].add(face.split(":", 1)[1].strip())
+        cls.breaks = breaks
+
+    def breaks_by_face(self) -> dict[str, set[str]]:
+        self.assertTrue(self.probe_ok, "the hyphenation probe failed")
+        return self.breaks
+
+    def test_the_candidates_are_not_equally_narrow(self) -> None:
+        # If these ever converged, choosing between them would be a matter of
+        # taste alone — which is a different and much easier decision to make.
+        self.assertTrue(self.probe_ok, "the hyphenation probe failed")
+        widths = {}
+        for line in self.probe_output.splitlines():
+            if "per 100 characters" not in line:
+                continue
+            # Face names contain spaces ("EB Garamond"), so split on the
+            # measurement rather than on whitespace. The number is the token
+            # after "mm".
+            match = re.match(r"\s*(.+?)\s+([\d.]+)\s+mm per 100", line)
+            if match:
+                widths[match.group(1).strip()] = float(match.group(2))
+        self.assertEqual(len(widths), 3, "expected a set width for each candidate")
+        self.assertNotEqual(
+            len({round(w, 1) for w in widths.values()}),
+            1,
+            "all three candidates measure the same width; that is surprising "
+            "enough to want explained rather than assumed",
+        )
+
+
 class TestSourceText(BuildTestCase):
     """The source text extracted from the ODT, as the build produced it.
 
