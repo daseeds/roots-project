@@ -65,6 +65,29 @@ IMAGE_DIR = os.path.join(ROOT, "pictures", "_from-odt")
 # rather than discarded, because that is the safe direction to be wrong in.
 CAPTION_MAX_CHARS = 120
 
+CHAPTER_OVERRIDES = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "chapter-overrides.txt")
+
+
+def load_chapter_overrides(path: str = CHAPTER_OVERRIDES) -> set[str]:
+    """Headings that are chapters regardless of the level the document gives.
+
+    The source document's outline was destroyed by its conversion, so the levels
+    in its table of contents cannot be trusted: nine headings are top level, and
+    "Discussion avec Bernadette" is filed three levels down when it plainly
+    starts a chapter of its own. The person who wrote the book is the authority
+    on that, not the file, so the decision lives in a reviewable list.
+    """
+    if not os.path.exists(path):
+        return set()
+    titles = set()
+    with open(path, encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if line and not line.startswith("#"):
+                titles.add(squash(line))
+    return titles
+
 
 def local(tag: str) -> str:
     return tag.split("}")[-1]
@@ -284,6 +307,18 @@ def extract(odt_path: str = ODT, out_dir: str = OUT_DIR) -> dict:
 
     headings, unmatched = match_headings(texts, entries)
 
+    # Apply the author's chapter decisions, recording which headings were
+    # promoted so the manifest shows what came from the document and what came
+    # from a person.
+    promoted = []
+    overrides = load_chapter_overrides()
+    if overrides:
+        for index, heading in headings.items():
+            if heading["level"] != 1 and squash(heading["text"]) in overrides:
+                promoted.append(heading["toc_title"])
+                heading["document_level"] = heading["level"]
+                heading["level"] = 1
+
     image_paras = {i for i, p in enumerate(paragraphs) if has_image(p)}
 
     records: list[dict] = []
@@ -329,6 +364,7 @@ def extract(odt_path: str = ODT, out_dir: str = OUT_DIR) -> dict:
                 "kind": "heading",
                 "level": headings[index]["level"],
                 "method": headings[index]["method"],
+                "chapter_override": "document_level" in headings[index],
                 "text": body_heading,
             })
             if headings[index]["method"] == "caption-prefix":
@@ -376,6 +412,7 @@ def extract(odt_path: str = ODT, out_dir: str = OUT_DIR) -> dict:
 
     summary = {
         "odt": os.path.relpath(odt_path, ROOT),
+        "chapters_promoted": promoted,
         "paragraphs_in_body": len(paragraphs),
         "headings_recovered": len(headings),
         "headings_unmatched": [e["title"] for e in unmatched],
@@ -529,7 +566,9 @@ def main() -> int:
     print(f"  body paragraphs      : {summary['paragraphs_in_body']}")
     print(f"  headings recovered   : {summary['headings_recovered']} "
           f"{summary['heading_match_methods']}")
-    print(f"  sections             : {len(summary['sections'])}")
+    print(f"  sections             : {len(summary['sections'])}"
+          + (f" ({len(summary['chapters_promoted'])} promoted to chapters "
+             f"by the author)" if summary["chapters_promoted"] else ""))
     print(f"  paragraphs discarded : {summary['paragraphs_discarded']} "
           f"(captions, recorded in the manifest)")
     print(f"  body words           : {summary['body_words']}")

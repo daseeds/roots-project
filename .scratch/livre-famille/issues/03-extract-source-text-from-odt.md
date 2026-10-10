@@ -105,7 +105,7 @@ caught.
 | | |
 |---|---|
 | Body paragraphs (excluding the TOC) | 1,192 |
-| Headings recovered | 56, across 4 levels, in 10 sections |
+| Headings recovered | 56, in 11 sections (10 from the document's top level, 1 promoted by the author) |
 | **Source text words** | **17,092** |
 | Words that were captions | 47 |
 | Empty paragraphs preserved | 633 |
@@ -145,8 +145,18 @@ is verified across a second boundary. Ticket 02's record has been corrected.
   exists, whereas source text wrongly discarded never is.
 - **The footnote is preserved as inline text and a bare URL paragraph**, not yet as a
   real footnote. How it renders is a layout decision.
-- **The section split is mechanical** — one file per top-level heading — and says nothing
-  about chapter openings or front matter, which is a decision not yet taken.
+- **The section split now takes one correction from the author.** It was mechanical — one
+  file per top-level heading — and wrong: the document's outline was destroyed by its
+  conversion, so its levels cannot be trusted. It files *Discussion avec Bernadette* three
+  levels down, inside the chapter before it, when it plainly starts a chapter of its own.
+  `tools/chapter-overrides.txt` is where such corrections live, as a reviewable list rather
+  than a special case in code; the author is the authority on the book's structure, not the
+  file. The section count is 11, not 10. More overrides may be needed — *Preface* sits at
+  the same suspect level and is not yet decided either way.
+- **Subsections of a promoted chapter keep the document's own levels.** *Discussion avec
+  Bernadette*'s six subsections are level 4 beneath a level 1 chapter, which reads oddly.
+  That is faithful to the document rather than wrong, and renormalising the hierarchy is a
+  structural decision for the tree prototype, not a side effect of promoting a chapter.
 
 ### What review changed
 

@@ -1,0 +1,16 @@
+# Headings that are chapters, whatever level the source document gives them.
+#
+# Why this file exists: the source document's outline was destroyed by the
+# conversion that produced it, so the levels in its table of contents are
+# unreliable. Only nine headings are recorded at the top level, and
+# "Discussion avec Bernadette" is filed three levels down — inside the chapter
+# before it, when it plainly starts a chapter of its own.
+#
+# The levels are therefore not authoritative. The person who wrote the book is.
+# Anything listed here is promoted to a chapter, and the file is the record of
+# that decision rather than a special case buried in code.
+#
+# One heading per line, matched against the heading text in the body. Blank
+# lines and lines starting with # are ignored.
+
+Discussion avec Bernadette

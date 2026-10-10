@@ -13,6 +13,7 @@ implemented.
 
 from __future__ import annotations
 
+import glob
 import json
 import os
 import re
@@ -386,6 +387,44 @@ class TestSourceText(BuildTestCase):
             self.expected_nbsp,
             "no-break spaces were folded into ordinary spaces",
         )
+
+    def test_author_can_promote_a_heading_to_a_chapter(self) -> None:
+        # The source document's outline was destroyed by its conversion, so the
+        # levels in its table of contents cannot be trusted — it files
+        # "Discussion avec Bernadette" three levels down, inside the chapter
+        # before it. The person who wrote the book decides that, not the file.
+        promoted = [r for r in self.records
+                    if r["kind"] == "heading" and r.get("chapter_override")]
+        self.assertTrue(promoted, "no heading was promoted to a chapter")
+        for record in promoted:
+            self.assertEqual(
+                record["level"],
+                1,
+                "a promoted heading should sit at chapter level",
+            )
+        self.assertTrue(
+            any(r["text"] == "Discussion avec Bernadette" for r in promoted),
+            "the known chapter override did not take effect",
+        )
+
+    def test_chapters_do_not_nest_under_each_other(self) -> None:
+        # Every chapter-level heading must start a new section. If one appeared
+        # inside another's file, the split would be wrong however plausible the
+        # heading looks.
+        chapters = [r["text"] for r in self.records
+                    if r["kind"] == "heading" and r["level"] == 1]
+        self.assertIn("Discussion avec Bernadette", chapters)
+        for path in glob.glob(os.path.join(self.source_dir, "*.md")):
+            name = os.path.basename(path)
+            if name == "document.jsonl":
+                continue
+            body = open(path, encoding="utf-8").read()
+            top = [line for line in body.splitlines() if line.startswith("# ")]
+            self.assertLessEqual(
+                len(top), 1,
+                f"{name} contains {len(top)} chapter headings; each section "
+                f"should start exactly one",
+            )
 
     def test_damage_inside_source_text_is_never_repaired(self) -> None:
         # "Never altered" protects source text even where the source is damaged.
