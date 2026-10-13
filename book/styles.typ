@@ -58,18 +58,23 @@
 // template left every heading in the book setting flush left. They live in the
 // document root instead — see tools/assemble.py.
 
-// A chapter opens on a left page with a full-page photograph facing it on the
-// right. `body` is the chapter's text; `photo` the image.
+// A chapter opens with a full-page photograph on the LEFT and the chapter
+// itself on the RIGHT — the conventional French arrangement, where the
+// illustration faces the opening it introduces.
+//
+// So the photograph takes the verso and the chapter the recto. This reverses
+// the "chapter on a left page" first described: a chapter now opens on a
+// right-hand page, which is where French books conventionally open them.
 #let chapter-opening(body: none, photo: none) = {
-  // The photograph, recto.
-  pagebreak(to: "odd", weak: true)
+  // The photograph, verso.
+  pagebreak(to: "even", weak: true)
   page(
     margin: 0pt,
     // Full bleed: the image runs to the edge of the trimmed paper, not to the
     // bleed box, because a picture page has no text to keep clear of.
     image(photo, width: 100%, height: 100%, fit: "cover"),
   )
-  // The chapter, verso — so the two face each other.
-  pagebreak(to: "even", weak: true)
+  // The chapter, recto — so the two face each other.
+  pagebreak(to: "odd", weak: true)
   body
 }

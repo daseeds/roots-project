@@ -72,9 +72,15 @@ layer of difference on top of that.
 
 **Paragraph after a heading: not indented.** The heading already says *new bit here*.
 
-**Chapters open on a LEFT page, with a full-page photograph facing them on the right** —
-the classic French arrangement, and it uses the wide 35 mm inside margin for what it is
-for. Photographs are placeholders until the author names them in `pictures/pictures.md`.
+**Chapters open with a full-page photograph on the LEFT and the chapter on the RIGHT.**
+
+This reverses the arrangement first described ("chapter on a left page, picture on the
+right"), and the reversal was the author's after seeing it. It is also the conventional
+French arrangement, where the illustration faces the opening it introduces — so chapters
+now open on a **right-hand** page, which is where French books conventionally open them.
+
+Photographs are placeholders until the author names them in `pictures/pictures.md`; the
+current placeholder is the 1937 wedding, used for every chapter.
 
 ## One defect found by building it, not by discussing it
 
