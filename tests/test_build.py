@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import glob
 import json
+import unicodedata
 import os
 import re
 import subprocess
@@ -28,7 +29,11 @@ import pdfread  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUILD = os.path.join(ROOT, "build.sh")
 BOOK_PDF = os.path.join(ROOT, "build", "book.pdf")
-SAMPLE_PHOTOGRAPH = os.path.join(ROOT, "pictures", "bateau filleuls.jpg")
+# The consolidation retired the old names; this is the photograph the
+# proof page now places.
+SAMPLE_PHOTOGRAPH = os.path.join(
+    ROOT, "pictures", "1937_Mariage-Christiane-et-Marcel.jpg"
+)
 
 MM_PER_PT = 25.4 / 72.0
 
@@ -155,26 +160,35 @@ class TestFonts(BuildTestCase):
             )
 
     def test_french_characters_reach_the_pdf_text_layer(self) -> None:
-        # Typst embeds fonts as CID-keyed subsets carrying no `cmap` table, so
-        # the embedded font program cannot answer "which characters are here".
-        # The /ToUnicode CMap is where a PDF records that mapping. If a French
-        # character were dropped or substituted, the rendered page would still
-        # look nearly right while the text layer silently lost it — which also
-        # breaks search, copy-paste and screen readers.
+        # The book now sets the real source text rather than a proof page, so
+        # this asserts what the book ACTUALLY uses rather than an invented
+        # repertoire: every accented letter, ligature, ellipsis, no-break space
+        # and apostrophe that appears in the extracted text must be legible in
+        # the PDF, not silently substituted or dropped.
+        records = [
+            json.loads(line)
+            for line in open(os.path.join(ROOT, "build", "source", "document.jsonl"),
+                             encoding="utf-8")
+            if line.strip()
+        ]
+        used = "".join(
+            r["text"] for r in records if r["kind"] in ("source", "heading")
+        )
+        expected = {
+            cp for cp in {ord(c) for c in used}
+            if cp > 0x7F and unicodedata.category(chr(cp)).startswith(("L", "P"))
+        }
+
         covered = self.pdf.to_unicode_codepoints()
         self.assertTrue(covered, "no /ToUnicode mapping found in the PDF")
-
-        missing = {
-            name: cp for name, cp in FRENCH_CODEPOINTS.items() if cp not in covered
-        }
+        missing = sorted(expected - covered)
         self.assertEqual(
             missing,
-            {},
-            f"French characters absent from the PDF text layer: {sorted(missing)}",
+            [],
+            f"characters in the source text that are not legible in the PDF: "
+            f"{[f'U+{c:04X}' for c in missing]}",
         )
 
-
-class TestLanguage(BuildTestCase):
     def test_only_pinned_fonts_reach_the_pdf(self) -> None:
         # Typst falls back to whatever fonts the machine has, so an unpinned
         # face can enter the PDF unnoticed — a raw-text span in backticks once
@@ -208,6 +222,28 @@ class TestLanguage(BuildTestCase):
             unexpected,
             [],
             f"fonts in the PDF that are not pinned in toolchain/fonts.lock: {unexpected}",
+        )
+
+    def test_no_glyph_is_silently_substituted_from_another_font(self) -> None:
+        # Typst falls back to a font it ships itself when a glyph is missing,
+        # and it does so quietly. One character in this book — the superscript
+        # "e" of "classe de 5e" — is not in Pagella, and it was being set in
+        # Typst's built-in Libertinus Serif while every page still looked
+        # almost right. This is the assertion that would have caught it.
+        embedded = {
+            name.decode().split("-")[0].lower()
+            for name in re.findall(
+                rb"/BaseFont\s*/[A-Z]{6}\+([A-Za-z0-9-]+)", self.pdf.data
+            )
+        }
+        expected = {"texgyrepagella"}
+        unexpected = embedded - expected
+        self.assertEqual(
+            unexpected,
+            set(),
+            f"fonts in the PDF that are not the chosen face: {sorted(unexpected)}. "
+            f"A glyph the chosen face lacks is being set from a fallback font, "
+            f"which is invisible until someone looks closely.",
         )
 
     def test_document_declares_french(self) -> None:

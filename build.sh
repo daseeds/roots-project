@@ -44,6 +44,7 @@ if [ -f "$ODT" ]; then
     # source text *after* it was verified, which is a confusing way to say
     # something.
     "$ROOT/tools/extract_source.py" || exit 1
+    "$ROOT/tools/assemble.py" || exit 1
     if ! "$ROOT/tools/verify_source.py"; then
         printf '\nBUILD FAILED: the extracted source text does not match %s\n' \
             "$ODT" >&2

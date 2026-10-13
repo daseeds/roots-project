@@ -9,11 +9,27 @@ Everything carried over from `text/Assemblage.odt` **except its images and their
 the narrative, the 56 headings, and the genealogical names.
 
 **Never altered.** Reproduced character-for-character, including typos, merged runs, and
-stray characters. There is no exception and no errata list.
+stray characters.
 
 The captions that sat in the ODT beside its photographs are *not* source text: they are
 discarded, and captions are rewritten for the consolidated photograph set. See
 [caption](#caption).
+
+### The one named exception: chapter banners in title case
+
+Three source-text paragraphs — `LA SAGA LETESSIER`, `MON ENFANCE`, `ALAIN LETESSIER` — are
+set in **title case** rather than the capitals the author wrote.
+
+This is a deliberate exception, taken by the author after being told exactly what it costs,
+and it is the **only** one. It alters the case of the characters, which the rule above
+forbids. It exists because three lines of shouting capitals read as an error in an otherwise
+quiet book.
+
+The transformation is applied at render time, by name, from a list — never by editing the
+extracted source text. So the intermediate stays faithful, the independent verifier still
+passes, and this stays the single place where the book shows something other than what was
+written. Every future exception must be argued for on its own and added to that list. There
+is no blanket permission here.
 
 ## Caption
 

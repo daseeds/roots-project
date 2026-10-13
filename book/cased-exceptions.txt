@@ -1,0 +1,17 @@
+# The one named exception to "source text is never altered".
+#
+# Each line is the EXACT source text of a paragraph whose capitals are to be set
+# in title case at render time. The source text itself is untouched: the
+# intermediate stays faithful, the independent verifier still passes, and this
+# list is the only place the book shows something other than what was written.
+#
+# Taken by the author after being shown the cost, having declined both the
+# "leave it alone" and the "change the style not the case" alternatives. It is
+# the only exception, and there is no blanket permission: anything added here
+# must be argued for on its own.
+#
+# See GLOSSARY.md, "The one named exception".
+
+LA SAGA LETESSIER
+MON ENFANCE
+ALAIN LETESSIER

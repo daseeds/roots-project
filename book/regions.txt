@@ -1,0 +1,21 @@
+# How the book's regions are set.
+
+# Used to tell the assembler how to set a passage. Region marks are the
+# author's decision — an inference that guessed wrongly would set somebody's
+# grandmother as verse, and that is not a mistake worth making by accident.
+
+# The Arbre Genealogique is a structured record, not prose: names, dates and
+# places in a regular short-line pattern. It is not set as verse, and it is not
+# set as ordinary body text either. Until the tree prototype settles how it is
+# really drawn, its passages are held back from the body rather than set wrongly
+# — there are 6 headings and a paragraph of prose in that chapter that do need
+# setting.
+genealogie: Arbre Genealogique
+
+# Louis's song: 24 consecutive short paragraphs. Held together as verse, ragged
+# right, line breaks preserved, indented.
+verse: 45
+
+# The Discussion's questions, identified by the trailing question mark inside
+# the chapter that is entirely a conversation.
+questions: Discussion avec Bernadette

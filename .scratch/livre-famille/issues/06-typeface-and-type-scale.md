@@ -53,14 +53,68 @@ If it is ever revisited, the options are known and all have a cost:
 - **Wider measure or smaller size** reduces the pressure. Both reverse a decision
   the author has made.
 
+**Style sheet: five styles, and no more.** Each exists because the text contains
+something that needs setting differently, not because a stylesheet ought to have a
+certain number of entries.
+
+| Style | Set as | Why it exists |
+|---|---|---|
+| body | Pagella 10.5/13, ragged right, 4 mm first-line indent | The default. Indent rather than blank line: 146 of 496 paragraphs are under 60 characters, and a blank line between each would spend about three pages on nothing. |
+| heading, level 1 | Centred, 18 pt | The French chapter-opening convention. |
+| heading, level 2 | Flush left, 12 pt bold | |
+| heading, level 3 | Flush left, 10.5 pt bold | Level 4 shares this; 56 headings do not justify four treatments. |
+| verse | Indented 6 mm, ragged, 12.5 pt leading, breaks preserved | Louis's song, 24 short paragraphs that would stretch into a comb if justified. |
+| question | Italic, 0.7 em above | The Discussion alternates question and answer; without this the reader cannot see who is speaking. |
+
+**No display face.** Weight and size alone, in Pagella. One family throughout — the 1971
+journal is already a different author's voice, and a second typeface would add a second
+layer of difference on top of that.
+
+**Paragraph after a heading: not indented.** The heading already says *new bit here*.
+
+**Chapters open on a LEFT page, with a full-page photograph facing them on the right** —
+the classic French arrangement, and it uses the wide 35 mm inside margin for what it is
+for. Photographs are placeholders until the author names them in `pictures/pictures.md`.
+
+## One defect found by building it, not by discussing it
+
+**A glyph is being set from a font that is not in our pins.**
+
+The source text uses a **superscript e** — U+1D49, `ᵉ` — twice, in *« Quand j'étais en
+classe de 5ᵉ »* and *« l'année de ma 5ᵉ »*. **Pagella has no such glyph.** Typst falls back
+to a font it ships itself, and does so silently: the two words now set in **Typst's
+built-in Libertinus Serif**, a face that is not in `toolchain/fonts.lock` and was chosen by
+nobody.
+
+This is the worst class of failure in this project, because nothing reports it. The page
+looks almost right; the word is a slightly different letterform at a slightly different
+weight; no build step fails.
+
+Two tests now fail because of it, deliberately: one asserts that only the chosen face
+appears in the PDF, and one asserts nothing is substituted. They should stay red until this
+is decided — a test that stops noticing is worse than no test.
+
+The options, none of them free:
+
+1. **Use a face that has the glyph.** EB Garamond was rejected only on taste; whether it
+   carries U+1D49 is a separate question that has never been asked.
+2. **Accept the substitution** for two words in one chapter, and say so.
+3. **Suppress the fallback** so the build fails loudly, leaving the words unset rather
+   than wrongly set.
+
+Option 3 is what the two red tests are asking for by default. It is also the one that
+forces this to be a decision rather than something nobody notices.
+
 ## Still to decide
 
-- **A display face for headings**, or none. A family book can get by on weight and
-  size alone.
-- **The style sheet.** The ODT carries 68 paragraph styles from a `.docx` conversion —
-  `Standard` plus `P1` through `P74` — with no discipline at all. Decide how many styles the
-  book actually needs. This is the same decision as the typographic scale; make them
-  together.
+- **The superscript e**, above.
+- **The Arbre Genealogique.** It is currently set as a dense list of records, which is
+  honest and unreadable. It is a structured record of names, dates and places, and its real
+  form is the tree the prototype will draw — see
+  [Prototype the family tree](07-prototype-the-family-tree.md).
+- **Front and back matter**: title page, table of contents, colophon. The TOC chapter is
+  currently empty, because the document's table of contents is not source text and nothing
+  has replaced it yet.
 
 ## Known defects in the current proof
 
