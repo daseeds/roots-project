@@ -42,24 +42,25 @@
   #body
 ]
 
-// Three levels only. Four recovered levels were collapsed because 56 headings
-// do not justify four treatments; level 4 shares the subsection style.
-#let heading(level: 1, body) = {
-  if level == 1 {
-    // Centred, well above body size — the French chapter-opening convention.
-    // width: 100% — without it the block shrink-wraps its content and
-    // align(center) has nothing to distribute, so the title sets flush left.
-    block(width: 100%, above: 0pt, below: 2.2em, align(center, text(size: 18pt, body)))
-  } else if level == 2 {
-    block(width: 100%, above: 1.6em, below: 0.8em, text(size: 12pt, weight: "bold", body))
-  } else {
-    block(width: 100%, above: 1.2em, below: 0.6em, text(size: 10.5pt, weight: "bold", body))
-  }
-}
+// Headings are styled by SHOWING Typst's built-in `heading`, not by replacing
+// it with a lookalike of our own. An earlier version defined its own
+// `#heading`, and the table of contents came out holding a single entry:
+// Typst's `#outline` collects the built-in heading, and a function of our own
+// with the same name is invisible to it.
+//
+// Three levels only. Four recovered levels were collapsed because 56 headings do
+// not justify four treatments; level 4 shares the subsection style.
+//
+// width: 100% matters — without it the block shrink-wraps its content and
+// align(center) has nothing to distribute, so the title sets flush left.
+// The heading rules are NOT here. A `#show` rule set inside an imported file
+// applies only within that file, so styling the built-in heading from this
+// template left every heading in the book setting flush left. They live in the
+// document root instead — see tools/assemble.py.
 
 // A chapter opens on a left page with a full-page photograph facing it on the
 // right. `body` is the chapter's text; `photo` the image.
-#let chapter-opening(body: none, photo: none) = context {
+#let chapter-opening(body: none, photo: none) = {
   // The photograph, recto.
   pagebreak(to: "odd", weak: true)
   page(

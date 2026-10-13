@@ -12,6 +12,19 @@
     binding: left,
     margin: (inside: 35mm, outside: 13mm, top: 15mm, bottom: 17mm),
     bleed: (top: 3mm, bottom: 3mm, inside: 0pt, outside: 3mm),
+    numbering: "1",
+    // The folio sits in the OUTSIDE bottom corner: right on a
+    // right-hand page, left on a left-hand page, which is what
+    // `binding: left` makes the outer edge. Nothing is numbered
+    // before the table of contents.
+    footer: context {
+        set text(size: 9pt)
+        let folio = counter(page).get().first()
+        if folio >= 7 {
+            if calc.odd(folio) [ #align(right)[#counter(page).display()]]
+            else [ #align(left)[#counter(page).display()]]
+        }
+    },
 )
 
 // Global, never per-element: Typst's hyphenation engine reads the
@@ -27,6 +40,30 @@
 )
 
 #import "styles.typ": *
+#include "frontmatter.typ"
+
+// The heading rules live HERE, in the document root, not in styles.typ: a
+// `#show` rule set inside an imported file applies only within that file, so
+// styling the built-in heading from the template left every heading in the
+// book setting flush left.
+
+#show heading.where(level: 1): it => block(
+  width: 100%, above: 0pt, below: 2.2em,
+  align(center, text(size: 18pt, it.body)),
+)
+
+#show heading.where(level: 2): it => block(
+  width: 100%, above: 1.6em, below: 0.8em,
+  text(size: 12pt, weight: "bold", it.body),
+)
+
+#show heading.where(level: 3): it => block(
+  width: 100%, above: 1.2em, below: 0.6em,
+  text(size: 10.5pt, weight: "bold", it.body),
+)
+
+// Front matter first: the faux titre, the title page, the legal notices, the
+// table of contents. Then the chapters.
 
 // Chapters open on a LEFT page, with a full-page photograph facing them on
 // the right. The photograph is a placeholder until the author names it in
