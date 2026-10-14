@@ -5,7 +5,15 @@
 # already in a commit stay in that commit's history, and a push sends them.
 
 /text/*.odt
-/pictures/
+
+# The photographs themselves: large binaries, private family history.
+# The RECORD is deliberately not ignored. It is authored content, it is the
+# single source every caption in the book is generated from, and losing it would
+# mean re-deriving every date and name from memory. The trailing `*` plus the
+# negation is needed because git cannot re-include a file whose parent
+# directory is itself excluded.
+/pictures/*
+!/pictures/pictures.md
 
 # The fetched toolchain — the Typst engine and the OFL fonts. Both are pinned by
 # version and SHA-256 in toolchain/, so committing them would add ~18 MB of

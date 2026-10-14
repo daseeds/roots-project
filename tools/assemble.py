@@ -27,6 +27,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(ROOT, "build", "source", "document.jsonl")
 EXCEPTIONS = os.path.join(ROOT, "book", "cased-exceptions.txt")
 REGIONS = os.path.join(ROOT, "book", "regions.txt")
+
+# Chapters the author has removed, by their source-text heading. Only ever a
+# heading that heads nothing: the contents it referred to were discarded as not
+# source text, and the book generates its own.
+SUPPRESSED_CHAPTERS = {"Table des matieres"}
 OUT_DIR = os.path.join(ROOT, "build", "assembled")
 STYLES = os.path.join(ROOT, "book", "styles.typ")
 
@@ -128,6 +133,15 @@ def emit_chapters(records: list[dict], exceptions: set[str]) -> tuple[list[str],
     current: dict | None = None
     for record in records:
         if record["kind"] == "heading" and record["level"] == 1:
+            # The document's own "Table des matieres" heading heads an empty
+            # chapter: the contents it referred to were discarded, because they
+            # are not source text, and the book now has a real generated one.
+            # The author's decision is to remove the chapter rather than print
+            # the same two words twice. The words still appear — they head the
+            # contents page. Recorded as an omission exception in GLOSSARY.md.
+            if record["text"] in SUPPRESSED_CHAPTERS:
+                current = None
+                continue
             current = {"title": record["text"], "blocks": []}
             chapters.append(current)
         if current is None:

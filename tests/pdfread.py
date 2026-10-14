@@ -266,6 +266,37 @@ class Pdf:
         return points
 
 
+def font_codepoints(path: str) -> set[int]:
+    """Every codepoint a font can draw.
+
+    Asked of `fc-query`, not hand-parsed. An earlier version parsed the `cmap`
+    table directly and reported that a font could not draw the letter "a",
+    because the format-4 subtable it read had indirect lookups it did not
+    follow. fontconfig is installed, is the same authority Typst ultimately
+    defers to, and answers correctly.
+
+    Used to ask the question the substitution test cares about: which
+    characters in the source text cannot be drawn by the chosen face. Typst
+    answers that question by silently reaching for a font it ships itself, and
+    the page still looks nearly right.
+    """
+    import subprocess
+
+    out = subprocess.run(
+        ["fc-query", "-f", "%{charset}", path],
+        capture_output=True, text=True, check=True,
+    ).stdout
+    points: set[int] = set()
+    for token in out.split():
+        if "-" in token:
+            low, high = token.split("-", 1)
+            low, high = int(low, 16), int(high, 16)
+        else:
+            low = high = int(token, 16)
+        points.update(range(low, high + 1))
+    return points
+
+
 def _utf16be(hex_digits: bytes) -> set[int]:
     raw = bytes.fromhex(hex_digits.decode())
     if len(raw) % 2:

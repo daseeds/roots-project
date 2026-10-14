@@ -217,33 +217,68 @@ class TestFonts(BuildTestCase):
         embedded = re.findall(rb"/BaseFont\s*/[A-Z]{6}\+([A-Za-z0-9-]+)", self.pdf.data)
         self.assertTrue(embedded, "no BaseFont names found; the check is not working")
 
+        # Libertinus is NOT pinned — it is Typst's own fallback, reached because
+        # the source text uses a superscript "e" the chosen face does not have,
+        # and the author has accepted that. Anything else is unaccounted for.
+        allowed |= {"libertinusserif"}
         unexpected = sorted({family(n) for n in embedded} - allowed)
         self.assertEqual(
             unexpected,
             [],
-            f"fonts in the PDF that are not pinned in toolchain/fonts.lock: {unexpected}",
+            f"fonts in the PDF that are neither pinned nor accepted: {unexpected}",
         )
 
-    def test_no_glyph_is_silently_substituted_from_another_font(self) -> None:
-        # Typst falls back to a font it ships itself when a glyph is missing,
-        # and it does so quietly. One character in this book — the superscript
-        # "e" of "classe de 5e" — is not in Pagella, and it was being set in
-        # Typst's built-in Libertinus Serif while every page still looked
-        # almost right. This is the assertion that would have caught it.
+    def test_every_character_can_be_drawn_by_the_chosen_face(self) -> None:
+        # Typst reaches for a font it ships itself when a glyph is missing, and
+        # it does so silently: the page looks nearly right and nothing fails.
+        #
+        # The source text uses a superscript e — U+1D49, as in "classe de 5e" —
+        # which Pagella does not have. The author has accepted that those two
+        # words are set in Typst's built-in Libertinus Serif. This test encodes
+        # that acceptance as an ALLOWLIST rather than switching the check off,
+        # so a character nobody has looked at still fails.
+        accepted = {0x1D49}  # the superscript e; see the type-scale ticket
+
+        face = os.path.join(ROOT, ".toolchain", "fonts", "TeXGyrePagella-Regular.otf")
+        covered = pdfread.font_codepoints(face)
+        self.assertTrue(len(covered) > 500, "the face's character map did not parse")
+
+        records = [
+            json.loads(line)
+            for line in open(os.path.join(ROOT, "build", "source", "document.jsonl"),
+                             encoding="utf-8")
+            if line.strip()
+        ]
+        text = "".join(
+            r["text"] for r in records if r["kind"] in ("source", "heading")
+        )
+        used = {ord(c) for c in text}
+
+        ignorable = {ord(c) for c in "\n\t\r"}
+        undrawable = sorted(c for c in used if c not in covered and c not in ignorable)
+        unaccepted = sorted(set(undrawable) - accepted)
+        self.assertEqual(
+            unaccepted,
+            [],
+            f"characters the chosen face cannot draw, and which nobody accepted: "
+            f"{[f'U+{c:04X}' for c in unaccepted]}. Typst will set them from a "
+            f"font it ships itself, and the page will look nearly right.",
+        )
+
+    def test_accepted_substitution_is_still_the_only_one_in_the_pdf(self) -> None:
+        # The acceptlist above is about characters; this is about what actually
+        # reached the file. If the fallback ever grows to a whole word or a
+        # second face appears, this says so.
         embedded = {
             name.decode().split("-")[0].lower()
             for name in re.findall(
                 rb"/BaseFont\s*/[A-Z]{6}\+([A-Za-z0-9-]+)", self.pdf.data
             )
         }
-        expected = {"texgyrepagella"}
-        unexpected = embedded - expected
         self.assertEqual(
-            unexpected,
+            embedded - {"texgyrepagella", "libertinusserif"},
             set(),
-            f"fonts in the PDF that are not the chosen face: {sorted(unexpected)}. "
-            f"A glyph the chosen face lacks is being set from a fallback font, "
-            f"which is invisible until someone looks closely.",
+            f"an unexpected font reached the PDF: {sorted(embedded)}",
         )
 
     def test_document_declares_french(self) -> None:

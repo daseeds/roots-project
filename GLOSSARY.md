@@ -31,6 +31,28 @@ passes, and this stays the single place where the book shows something other tha
 written. Every future exception must be argued for on its own and added to that list. There
 is no blanket permission here.
 
+### The second named exception: one chapter removed
+
+The source document's `Table des matieres` heading headed a chapter with nothing under it —
+the contents it referred to were discarded, because they are not source text, and the book
+generates its own. The author's decision is to remove the empty chapter rather than print
+the same two words twice, once above a real contents and once above nothing.
+
+**The words are still in the book**: they head the contents page, which is where they
+belong. What is removed is the duplicate, not the text. The rule above would have required
+both occurrences to be printed; this is the one place where a source-text heading is not.
+
+### The third named exception: an accepted glyph substitution
+
+The source text uses a superscript `e` — U+1D49, as in *« classe de 5ᵉ »* — which **TeX Gyre
+Pagella does not have**. Typst answers a missing glyph by silently reaching for a font it
+ships itself, so those two words are set in Typst's built-in Libertinus Serif: a face not
+pinned, not chosen, and not the book's.
+
+The author has accepted this after seeing it. The test suite records the acceptance as an
+allowlist of exactly one codepoint rather than switching the check off, so a character
+nobody has looked at still fails the build.
+
 ## Caption
 
 (*la légende*) The new text that accompanies a photograph: its date, the names of the

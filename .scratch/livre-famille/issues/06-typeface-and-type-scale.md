@@ -82,7 +82,7 @@ now open on a **right-hand** page, which is where French books conventionally op
 Photographs are placeholders until the author names them in `pictures/pictures.md`; the
 current placeholder is the 1937 wedding, used for every chapter.
 
-## One defect found by building it, not by discussing it
+## One defect found by building it, not by discussing it — resolved
 
 **A glyph is being set from a font that is not in our pins.**
 
@@ -100,20 +100,22 @@ Two tests now fail because of it, deliberately: one asserts that only the chosen
 appears in the PDF, and one asserts nothing is substituted. They should stay red until this
 is decided — a test that stops noticing is worse than no test.
 
-The options, none of them free:
+The options were: use a face that has the glyph; accept the substitution; or make the
+build fail loudly.
 
-1. **Use a face that has the glyph.** EB Garamond was rejected only on taste; whether it
-   carries U+1D49 is a separate question that has never been asked.
-2. **Accept the substitution** for two words in one chapter, and say so.
-3. **Suppress the fallback** so the build fails loudly, leaving the words unset rather
-   than wrongly set.
+**The author accepted the substitution.** The two words are set in Libertinus. The tests
+now record that acceptance as an **allowlist of exactly one codepoint** rather than
+switching the check off, so a character nobody has looked at still fails the build — which
+was verified by emptying the allowlist and watching the test fail.
 
-Option 3 is what the two red tests are asking for by default. It is also the one that
-forces this to be a decision rather than something nobody notices.
+Two further things came out of this. The original check asked "is any unexpected font in
+the PDF?", which cannot tell a deliberate substitution from a fresh one; it now asks "can
+the chosen face draw every character the book uses?", which can. And the font-coverage
+helper now asks `fontconfig` rather than parsing the `cmap` table directly — the hand-rolled
+parser claimed Pagella could not draw the letter "a".
 
 ## Still to decide
 
-- **The superscript e**, above.
 - **The Arbre Genealogique.** It is currently set as a dense list of records, which is
   honest and unreadable. It is a structured record of names, dates and places, and its real
   form is the tree the prototype will draw — see

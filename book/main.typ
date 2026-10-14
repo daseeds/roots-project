@@ -113,8 +113,3 @@
   photo: "/pictures/1937_Mariage-Christiane-et-Marcel.jpg",
 )
 
-#chapter-opening(
-  body: [#include "../build/assembled/ch10.typ"],
-  photo: "/pictures/1937_Mariage-Christiane-et-Marcel.jpg",
-)
-
