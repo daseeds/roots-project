@@ -250,3 +250,103 @@ changed. Maintaining that distinction is what keeps the extraction honest.
 **Nothing in this slice is committed.** The map and its tickets, the glossary and the
 research findings are all untracked, so the whole effort can be re-run or discarded without
 trace.
+
+## Arbre Genealogique
+
+# Generation 1
+
+Clément GUIMONNEAU (?-?) et Florence Nathalie FOUINEAU (?-?)
+ - Albert Jérome GUIMONNEAU
+
+Michel LETESSIER (1837-1909) et Marie AUDIAU (1839-1901)
+ - Henri LETESSIER
+
+# Generation 2
+
+Albert Jérome GUIMONNEAU (1882-1952) et Augustine Juliette DAVID (1883-1934)
+ - Christiane GUIMONNEAU
+
+Henri LETESSIER (1883-1915) et Marie GUERINEAU (1885-1973)
+ - Leonie LETESSIER (1910-1992)
+ - Maurice LETESSER (1912-1913)
+ - Marcel LETESSIER (1913-1978)
+ - Albert LETESSIER (1914-1985)
+
+# Generation 3
+
+Christiane GUIMONNEAU (1918-2008) et Marcel LETESSIER (1913-1978)
+ - Bernadette LETESSIER (1938)
+ - Christian LETESSIER (1939)
+ - Anne-Marie LETESSIER (1946)
+ - Chantal LETESSIER (1953)
+ - Francoise LETESSIER (1953)
+ - Alain LETESSIER (1957)
+
+ # Generation 4
+
+Christian LETESSIER (1939) et Monique LANDAIS (1944)
+ - Nicolas (fils de Monique adopté par Christian)
+
+Anne-Marie LETESSIER () et André JOYEAU ()
+ - Alban JOYEAU (1973)
+ - Catherine JOYEAU (1974)
+ - Emmanuel JOYEAU (1976)
+ - Vincent JOYEAU (1983)
+
+Chantal LETESSIER (1953) et Pascal JEAN (1954)
+ - Cyril JEAN (1980)
+ - Marion JEAN (1982)
+ - Justine JEAN (1987)
+
+Alain LETESSIER (19xx) et Nelly ROUDIL ()
+ - Erwan LETESSIER (1982)
+ - Charlotte LETESSIER (1984)
+
+Bernadette LETESSIER et Louis MALLE (1943-2020)
+
+# Generation 5
+
+Nicolas (1973) et Sujin (1979)
+  - Julie (2013)
+  - Anne (2016)
+
+Alban JOYEAU et Magalie (1976)
+  - Bastien (2003)
+  - Maxime (2005)
+  - Maelle (2007)
+  - Clara (2009)
+
+Catherine et Alexandre
+  - Achille (2004)
+
+Catherine et Arnaud
+  - Isaac (2008)
+
+Emmanuel JOYEAU et Katia (1978)
+ - Laurane (2003)
+ - Léonard (2006)
+
+Vincent JOYEAU et Aurélie (1989)
+ - Elina (2017)
+ - Timaé (2019)
+
+Cyril JEAN et Fangyao CHEN (1985)
+ - Alice JEAN (2016)
+
+Marion JEAN et Jonathan CHARTUS
+ - Abel CHARTUS (2017)
+ - Nino CHARTUS (2022)
+
+Justine JEAN et Alexis DUPUIS
+ - Bilal DUPUIS (2014)
+ - Liam DUPUIS (2016)
+
+Charlotte et xx
+ - Norah (2005)
+
+Charlotte et xx
+ - Julia (2008)
+ - Manon (2010)
+ - Esteban (2010) 
+
+Erwan LETESSIER et Pha (1978)

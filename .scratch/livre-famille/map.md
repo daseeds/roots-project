@@ -73,6 +73,15 @@ committed.
   individually recorded. Alt-text is metadata rather than prose, which is what makes
   three headings fused to Google Lens output readable at all. Checked by a second
   implementation that shares no code; the build fails if the two disagree.
+- [Which face, at what size?](issues/05-font-rendering-prototype.md):
+  **TeX Gyre Pagella, 10.5 pt on 13 pt, ragged right, French set document-wide.** All
+  three candidates hyphenate `GUIMONNEAU` identically — *no typeface prevents the
+  surname breaking*, so the book sets it ragged right and lets it break. Set widths
+  measured: EB Garamond 89 chars, Pagella 75, Schola 71.
+- [Family-tree presentation](issues/07-prototype-the-family-tree.md): the earlier
+  diagram/register direction was rejected after review because alignment and parent/sibling
+  relationships were unclear. Ticket 07 is reopened; Variant G tests a family register with
+  each parent couple and sibling set grouped in one block. Five A5 pages, pending review.
 
 ## Not yet specified
 

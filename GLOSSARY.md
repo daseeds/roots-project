@@ -53,6 +53,31 @@ The author has accepted this after seeing it. The test suite records the accepta
 allowlist of exactly one codepoint rather than switching the check off, so a character
 nobody has looked at still fails the build.
 
+### The fourth named exception: the manuscript's name lines, replaced by the tree
+
+The `Arbre Genealogique` chapter is about 170 paragraphs of names and dates — the
+author's hand-drawn tree, flattened by the ODT into a linear list. The book replaces that
+list with a **new artefact built from it**: the convergence of the two ancestral couples,
+drawn as a diagram above the marriage of 1938, and the descendants listed as a register
+below it.
+
+This removes source text that the definition above calls source text — *the genealogical
+names* — so it needs saying plainly. What is removed is the **duplicate**, not the
+information: every name, date and relationship in the manuscript's list appears in the
+artefact, and the chapter's own prose — its Preface, the Simone Weil quotation — is
+untouched.
+
+One consequence the author has decided deliberately. The manuscript's list reads
+`Christiane GUIMONNEAU (18 - 2008)`; the chapter on Chantal reads `1918-2008`. Because the
+list is no longer printed, the book prints `1918` and the discrepancy never reaches the
+reader. Two source characters are therefore *corrected in the artefact* rather than
+reproduced — the only place in this book where that happens, and it is a consequence of the
+suppression above rather than a licence of its own.
+
+The suppression, like every other exception, is applied by name and by list — never by
+editing the extracted source text. The intermediate stays faithful, the independent verifier
+still passes, and this stays a decision recorded in one place.
+
 ## Caption
 
 (*la légende*) The new text that accompanies a photograph: its date, the names of the

@@ -1,5 +1,5 @@
 Type: prototype
-Status: open
+Status: claimed
 Blocked by: 03
 
 # Prototype the family tree
@@ -41,4 +41,34 @@ should show the ambiguity rather than resolve it silently; those become their ow
 
 ## Answer
 
-_Not yet resolved._
+### Reopened after reviewing the renderings
+
+The previous diagram/register direction was **not accepted**. The author found the
+first generation misaligned and said parentage and sibling relationships were not
+quickly legible. The issue is reopened; the old Variant F is superseded.
+
+### Current experiment: family register (Variant G)
+
+`prototype/family-tree/variant-g-family-register.typ` groups the entire tree as
+parent-family blocks, with the children directly beneath each parent couple. The
+children in a block form a visible sibling set. Each parent has a separate aligned
+line and date at the right, fixing the first-generation alignment. There are no
+tree connectors; child markers sit within their block, so lines cannot cross names.
+
+The new register keeps each family block together across page breaks and renders
+on five A5 pages. `./render.sh` writes `out-g-family-register-1.png` through
+`out-g-family-register-5.png`; A, B, D and E are now measurement sheets only.
+The older flat register C and hybrid F are kept as source history but excluded
+from the default render.
+
+The current spec data remains the source of truth. `xx`, missing dates, and the
+adoption note are retained without inventing details. Catherine's and Charlotte's
+two unions each remain separate blocks. The spec's empty children lists mean no
+descendants; their register blocks simply end after the parent lines, with no
+explanatory note or placeholder. The latest spec adds Bernadette × Louis MALLE,
+Catherine × Arnaud and their children, and Elina and Timaé under Vincent × Aurélie.
+
+**This is a new visual experiment, not yet an accepted final design.** Review the
+five Variant G pages for whether the parent/child grouping and sibling scan work.
+
+Variant G follows the latest family-tree data in the spec.
